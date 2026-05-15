@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: galpon-inteligente-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: galpon
+      POSTGRES_PASSWORD: galpon_dev_password
+      POSTGRES_DB: galpon_inteligente
+    ports:
+      - "5432:5432"
+    volumes:
+      - galpon_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U galpon -d galpon_inteligente"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  galpon_postgres_data:

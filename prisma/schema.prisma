@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LocationType {
+  zone
+  shelf
+  box
+  drawer
+  cabinet
+  wall
+  container
+  other
+}
+
+enum LocationStatus {
+  available
+  occupied
+  full
+  potential
+  inactive
+}
+
+enum ItemStatus {
+  active
+  borrowed
+  broken
+  lost
+  archived
+  deleted
+}
+
+enum ItemPhotoType {
+  main
+  detail
+  label
+  other
+}
+
+model Space {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  locations   Location[]
+  items       Item[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  role          String    @default("owner")
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Location {
+  id                String            @id @default(cuid())
+  spaceId           String
+  parentLocationId  String?
+  name              String
+  type              LocationType
+  description       String?
+  status            LocationStatus    @default(available)
+  isPotential       Boolean           @default(false)
+  photoUrl          String?
+  sortOrder         Int               @default(0)
+  space             Space             @relation(fields: [spaceId], references: [id])
+  parentLocation    Location?         @relation("LocationTree", fields: [parentLocationId], references: [id])
+  childLocations    Location[]        @relation("LocationTree")
+  items             Item[]
+  movementsFrom     MovementHistory[] @relation("MovementFrom")
+  movementsTo       MovementHistory[] @relation("MovementTo")
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([spaceId])
+  @@index([parentLocationId])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  color       String?
+  icon        String?
+  items       Item[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Item {
+  id              String            @id @default(cuid())
+  spaceId         String
+  categoryId      String?
+  locationId      String?
+  name            String
+  description     String?
+  quantity        Int               @default(1)
+  condition       String?
+  status          ItemStatus        @default(active)
+  notes           String?
+  tags            String[]          @default([])
+  aiConfidence    Float?
+  createdByAi     Boolean           @default(false)
+  active          Boolean           @default(true)
+  deletedAt       DateTime?
+  space           Space             @relation(fields: [spaceId], references: [id])
+  category        Category?         @relation(fields: [categoryId], references: [id])
+  location        Location?         @relation(fields: [locationId], references: [id])
+  photos          ItemPhoto[]
+  movementHistory MovementHistory[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([spaceId])
+  @@index([categoryId])
+  @@index([locationId])
+}
+
+model ItemPhoto {
+  id        String        @id @default(cuid())
+  itemId    String
+  url       String
+  type      ItemPhotoType @default(main)
+  item      Item          @relation(fields: [itemId], references: [id])
+  createdAt DateTime      @default(now())
+}
+
+model MovementHistory {
+  id             String    @id @default(cuid())
+  itemId         String
+  fromLocationId String?
+  toLocationId   String?
+  reason         String?
+  item           Item      @relation(fields: [itemId], references: [id])
+  fromLocation   Location? @relation("MovementFrom", fields: [fromLocationId], references: [id])
+  toLocation     Location? @relation("MovementTo", fields: [toLocationId], references: [id])
+  createdAt      DateTime  @default(now())
+
+  @@index([itemId])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+}
