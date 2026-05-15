@@ -6,10 +6,13 @@ Esta etapa deja la app preparada para operar con PostgreSQL real en vez de depen
 
 ```bash
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/galpon_inteligente?schema=public"
+DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/galpon_inteligente?schema=public"
 NEXT_PUBLIC_ENABLE_LOCAL_FALLBACK="false"
 AUTH_SECRET="un-secreto-largo-y-aleatorio"
 AUTH_URL="https://tu-dominio"
 ```
+
+Para Supabase, ver [docs/supabase.md](supabase.md).
 
 En desarrollo se puede dejar `NEXT_PUBLIC_ENABLE_LOCAL_FALLBACK="true"` para que la UI siga funcionando si la base no esta disponible.
 

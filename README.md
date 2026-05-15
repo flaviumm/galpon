@@ -60,6 +60,8 @@ NEXT_PUBLIC_ENABLE_LOCAL_FALLBACK="false"
 
 Ver tambien [docs/production.md](docs/production.md).
 
+Para Supabase, ver [docs/supabase.md](docs/supabase.md).
+
 ## Autenticacion
 
 La app usa Auth.js con Credentials y Prisma.
